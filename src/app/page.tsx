@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
+import { doc } from 'firebase/firestore';
 import { AlertTriangle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 
-// A simple spinner component
 function Spinner() {
   return (
     <svg
@@ -27,50 +27,25 @@ function Spinner() {
 }
 
 export default function Home() {
-  const [greeting, setGreeting] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  
-  const fetchGreeting = async () => {
-    setIsLoading(true);
-    setError(null);
-    setGreeting(null);
-    try {
-      const response = await fetch('/api/greeting');
-      if (!response.ok) {
-        let errorMsg = 'Failed to fetch data from the server.';
-        try {
-            const errorData = await response.json();
-            errorMsg = errorData.error || errorMsg;
-        } catch(e) {
-            errorMsg = response.statusText;
-        }
-        throw new Error(errorMsg);
-      }
-      const data = await response.json();
-      setGreeting(data.message);
-    } catch (err) {
-      if (err instanceof Error) {
-          setError(err.message || 'An unknown network error occurred.');
-      } else {
-          setError('An unknown error occurred.');
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-
-  useEffect(() => {
-    fetchGreeting();
-  }, []);
+  const firestore = useFirestore();
+  const greetingRef = useMemoFirebase(
+    () => (firestore ? doc(firestore, 'greetings', 'current') : null),
+    [firestore]
+  );
+  const {
+    data: greeting,
+    isLoading,
+    error,
+  } = useDoc<{ message: string }>(greetingRef);
 
   const renderContent = () => {
     if (isLoading) {
       return (
         <div className="flex flex-col items-center gap-4 text-center">
           <Spinner />
-          <p className="text-xl text-muted-foreground animate-pulse">Loading...</p>
+          <p className="text-xl text-muted-foreground animate-pulse">
+            Loading...
+          </p>
         </div>
       );
     }
@@ -78,12 +53,13 @@ export default function Home() {
     if (error) {
       return (
         <div className="text-center p-4 sm:p-8 max-w-md mx-auto">
-            <AlertTriangle className="mx-auto h-12 w-12 text-destructive" />
-            <h2 className="mt-4 text-2xl font-bold text-foreground">Could not load greeting</h2>
-            <p className="mt-2 text-center text-sm text-muted-foreground">{error}</p>
-            <Button variant="destructive" className="mt-6" onClick={fetchGreeting}>
-                Try Again
-            </Button>
+          <AlertTriangle className="mx-auto h-12 w-12 text-destructive" />
+          <h2 className="mt-4 text-2xl font-bold text-foreground">
+            Could not load greeting
+          </h2>
+          <p className="mt-2 text-center text-sm text-muted-foreground">
+            {error.message}
+          </p>
         </div>
       );
     }
@@ -91,12 +67,21 @@ export default function Home() {
     if (greeting) {
       return (
         <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-center text-foreground drop-shadow-lg animate-fade-in">
-          {greeting}
+          {greeting.message}
         </h1>
       );
     }
-    
-    return null;
+
+    return (
+      <div className="text-center">
+        <h2 className="text-2xl font-bold text-foreground">
+          No Greeting Found
+        </h2>
+        <p className="mt-2 text-muted-foreground">
+          There is no greeting message configured in the database.
+        </p>
+      </div>
+    );
   };
 
   return (
