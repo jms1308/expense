@@ -48,11 +48,8 @@ service cloud.firestore {
       allow get: if true;
       allow list: if true;
 
-      // WRITE: No client is ever allowed to create, update, or delete a greeting.
-      // This content should be managed via a backend process using the Admin SDK.
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      // WRITE: Signed in users can write.
+      allow write: if isSignedIn();
     }
   }
 }

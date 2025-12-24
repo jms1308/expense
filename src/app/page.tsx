@@ -8,6 +8,9 @@ import {
   useFirestore,
   useMemoFirebase,
   setDocumentNonBlocking,
+  useAuth,
+  useUser,
+  initiateAnonymousSignIn,
 } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,6 +39,9 @@ function Spinner() {
 export default function Home() {
   const [newGreeting, setNewGreeting] = useState('');
   const firestore = useFirestore();
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+
   const greetingRef = useMemoFirebase(
     () => (firestore ? doc(firestore, 'greetings', 'current') : null),
     [firestore]
@@ -57,8 +63,12 @@ export default function Home() {
     }
   };
 
+  const handleSignIn = () => {
+    initiateAnonymousSignIn(auth);
+  };
+
   const renderContent = () => {
-    if (isLoading) {
+    if (isLoading || isUserLoading) {
       return (
         <div className="flex flex-col items-center gap-4 text-center">
           <Spinner />
@@ -107,19 +117,25 @@ export default function Home() {
     <main className="flex min-h-screen flex-col items-center justify-center p-4">
       <div className="bg-card/80 backdrop-blur-sm p-8 sm:p-12 md:p-16 rounded-2xl shadow-lg transition-all w-full max-w-2xl space-y-8">
         {renderContent()}
-        <div className="flex w-full max-w-sm items-center space-x-2 mx-auto">
-          <Input
-            type="text"
-            placeholder="Enter a new greeting"
-            value={newGreeting}
-            onChange={(e) => setNewGreeting(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-          />
-          <Button type="submit" onClick={handleSend} disabled={!newGreeting.trim()}>
-            <Send className="h-4 w-4" />
-            <span className="sr-only">Send</span>
-          </Button>
-        </div>
+        {user ? (
+          <div className="flex w-full max-w-sm items-center space-x-2 mx-auto">
+            <Input
+              type="text"
+              placeholder="Enter a new greeting"
+              value={newGreeting}
+              onChange={(e) => setNewGreeting(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+            />
+            <Button type="submit" onClick={handleSend} disabled={!newGreeting.trim()}>
+              <Send className="h-4 w-4" />
+              <span className="sr-only">Send</span>
+            </Button>
+          </div>
+        ) : (
+          <div className="flex justify-center">
+            <Button onClick={handleSignIn}>Sign In Anonymously to Edit</Button>
+          </div>
+        )}
       </div>
     </main>
   );
