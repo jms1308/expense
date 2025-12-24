@@ -9,10 +9,9 @@ export default function Home() {
   const getStudent = async () => {
     try {
       const response = await fetch(`/api/student?name=${name}`);
-      const data = await response.text();
-      // The response from `NextResponse.json` is a stringified JSON.
-      // We need to parse it to get the actual message.
-      setResult(JSON.parse(data));
+      // The response from `NextResponse.json` can be directly consumed as JSON.
+      const data = await response.json();
+      setResult(data);
     } catch (err) {
       setResult('Error fetching data.');
     }
