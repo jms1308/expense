@@ -1,9 +1,16 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useState } from 'react';
 import { doc } from 'firebase/firestore';
-import { AlertTriangle } from 'lucide-react';
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { AlertTriangle, Send } from 'lucide-react';
+import {
+  useDoc,
+  useFirestore,
+  useMemoFirebase,
+  setDocumentNonBlocking,
+} from '@/firebase';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 function Spinner() {
   return (
@@ -27,6 +34,7 @@ function Spinner() {
 }
 
 export default function Home() {
+  const [newGreeting, setNewGreeting] = useState('');
   const firestore = useFirestore();
   const greetingRef = useMemoFirebase(
     () => (firestore ? doc(firestore, 'greetings', 'current') : null),
@@ -37,6 +45,17 @@ export default function Home() {
     isLoading,
     error,
   } = useDoc<{ message: string }>(greetingRef);
+
+  const handleSend = () => {
+    if (greetingRef && newGreeting.trim() !== '') {
+      setDocumentNonBlocking(
+        greetingRef,
+        { message: newGreeting },
+        { merge: true }
+      );
+      setNewGreeting('');
+    }
+  };
 
   const renderContent = () => {
     if (isLoading) {
@@ -86,8 +105,21 @@ export default function Home() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4">
-      <div className="bg-card/80 backdrop-blur-sm p-8 sm:p-12 md:p-16 rounded-2xl shadow-lg transition-all w-full max-w-2xl">
+      <div className="bg-card/80 backdrop-blur-sm p-8 sm:p-12 md:p-16 rounded-2xl shadow-lg transition-all w-full max-w-2xl space-y-8">
         {renderContent()}
+        <div className="flex w-full max-w-sm items-center space-x-2 mx-auto">
+          <Input
+            type="text"
+            placeholder="Enter a new greeting"
+            value={newGreeting}
+            onChange={(e) => setNewGreeting(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+          />
+          <Button type="submit" onClick={handleSend} disabled={!newGreeting.trim()}>
+            <Send className="h-4 w-4" />
+            <span className="sr-only">Send</span>
+          </Button>
+        </div>
       </div>
     </main>
   );
