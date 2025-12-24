@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { doc } from 'firebase/firestore';
-import { AlertTriangle, Send } from 'lucide-react';
+import { AlertTriangle, Send, Loader2 } from 'lucide-react';
 import {
   useDoc,
   useFirestore,
@@ -14,6 +14,7 @@ import {
 } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { hello_world } from '@/ai/flows/hello-world-flow';
 
 function Spinner() {
   return (
@@ -38,6 +39,7 @@ function Spinner() {
 
 export default function Home() {
   const [newGreeting, setNewGreeting] = useState('');
+  const [isSending, setIsSending] = useState(false);
   const firestore = useFirestore();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
@@ -52,14 +54,24 @@ export default function Home() {
     error,
   } = useDoc<{ message: string }>(greetingRef);
 
-  const handleSend = () => {
-    if (greetingRef && newGreeting.trim() !== '') {
-      setDocumentNonBlocking(
-        greetingRef,
-        { message: newGreeting },
-        { merge: true }
-      );
-      setNewGreeting('');
+  const handleSend = async () => {
+    if (newGreeting.trim() === '' || !greetingRef) return;
+
+    setIsSending(true);
+    try {
+      const response = await hello_world({ name: newGreeting });
+      if (response.greeting) {
+        setDocumentNonBlocking(
+          greetingRef,
+          { message: response.greeting },
+          { merge: true }
+        );
+        setNewGreeting('');
+      }
+    } catch (e) {
+      console.error('Error calling hello_world flow:', e);
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -121,13 +133,22 @@ export default function Home() {
           <div className="flex w-full max-w-sm items-center space-x-2 mx-auto">
             <Input
               type="text"
-              placeholder="Enter a new greeting"
+              placeholder="Enter a name for a new greeting"
               value={newGreeting}
               onChange={(e) => setNewGreeting(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+              disabled={isSending}
             />
-            <Button type="submit" onClick={handleSend} disabled={!newGreeting.trim()}>
-              <Send className="h-4 w-4" />
+            <Button
+              type="submit"
+              onClick={handleSend}
+              disabled={!newGreeting.trim() || isSending}
+            >
+              {isSending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
               <span className="sr-only">Send</span>
             </Button>
           </div>
