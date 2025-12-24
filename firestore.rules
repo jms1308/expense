@@ -1,0 +1,58 @@
+/**
+ * Core Philosophy: This ruleset establishes a public, read-only data model.
+ * The primary goal is to allow any client (authenticated or anonymous) to
+ * read greeting messages while strictly prohibiting all client-side writes.
+ *
+ * Data Structure: The data is organized into a single top-level collection,
+ * `/greetings`, where each document represents a specific greeting.
+ *
+ * Key Security Decisions:
+ * - Public Read Access: The `/greetings` collection is fully public. Any user
+ *   or service can read or list the documents within it. This is suitable for
+ *   non-sensitive, public-facing content like a welcome message.
+ * - Write Prohibition: All write operations (create, update, delete) from
+ *   the client are explicitly denied. This assumes that the content within
+ *   the `/greetings` collection is managed by a trusted backend process
+ *   (e.g., a Cloud Function) using Admin SDK credentials, which bypass
+ *   these security rules. This is the most secure posture when the client
+ *   should not have mutation privileges.
+ *
+ * Denormalization for Authorization: Not applicable in this simple model, as
+ * there are no authorization decisions that require data from other documents.
+ *
+ * Structural Segregation: Not applicable, as all data is public. There is no
+ * mix of private and public data that would necessitate separate collections.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper Functions
+    
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Allows public read-only access to greeting messages.
+     * @path /greetings/{greetingId}
+     * @allow Any user, authenticated or not, can read a greeting. (get)
+     * @deny No user can create, update, or delete a greeting. (create)
+     * @principle Treats the collection as public, read-only content, intended to be managed by a backend service with elevated privileges, not by clients.
+     */
+    match /greetings/{greetingId} {
+      // READ: Anyone can get or list greetings.
+      allow get: if true;
+      allow list: if true;
+
+      // WRITE: No client is ever allowed to create, update, or delete a greeting.
+      // This content should be managed via a backend process using the Admin SDK.
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

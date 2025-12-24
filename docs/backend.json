@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "Greeting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Greeting",
+      "type": "object",
+      "description": "Represents a dynamic greeting message fetched from the backend.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Greeting entity."
+        },
+        "message": {
+          "type": "string",
+          "description": "The text content of the greeting message fetched from the backend."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The timestamp when the greeting message was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "message",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/greetings/{greetingId}",
+        "definition": {
+          "entityName": "Greeting",
+          "schema": {
+            "$ref": "#/backend/entities/Greeting"
+          },
+          "description": "Stores the dynamic greeting message fetched from the backend.  The document ID is used to represent the unique identifier for the greeting (e.g., a single document with ID 'current' holds the current greeting).",
+          "params": [
+            {
+              "name": "greetingId",
+              "description": "Unique identifier for the greeting message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "Given the requirement for a dynamic greeting message fetched from the backend, a simple collection to store the greeting is sufficient.  Authorization independence is not a major concern here, as the app does not describe any role based access control. The structure consists of a single collection `/greetings` with one document storing the current greeting. This design simplifies data retrieval and updates. QAPs are met by this single collection with no explicit authorization controls necessary. A more sophisticated design could support role based access to greeting messages. Such a design would introduce concepts like 'public' and 'private' greetings, requiring an update to the structure and security rules."
+  }
+}
