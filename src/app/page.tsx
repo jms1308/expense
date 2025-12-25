@@ -22,7 +22,7 @@ export default function Home() {
     setIsLoading(true);
     try {
       const response = await fetch(
-        `https://checkbackend-one.vercel.app/student?name=${encodeURIComponent(name)}`
+        `/api/student?name=${encodeURIComponent(name)}`
       );
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
