@@ -1,13 +1,22 @@
 import { NextResponse } from 'next/server';
 
 export async function GET() {
-  // In a real application, this data would come from a database.
-  const expenses = [
-    { id: 1, description: "Ofis anjomlari", amount: 150.75, date: "2023-12-01" },
-    { id: 2, description: "Internet to'lovi", amount: 80.00, date: "2023-12-05" },
-    { id: 3, description: "O'qituvchilarning oylik maoshi", amount: 5500.00, date: "2023-12-15" },
-    { id: 4, description: "Kommunal to'lovlar", amount: 250.00, date: "2023-12-20" },
-  ];
+  try {
+    // Forward the request to the external API
+    const response = await fetch('https://checkbackend-one.vercel.app/expenses');
 
-  return NextResponse.json(expenses);
+     if (!response.ok) {
+      // If the external API call fails, forward its error
+      const errorData = await response.text();
+      return new NextResponse(errorData, { status: response.status });
+    }
+
+    // Forward the successful response from the external API
+    const data = await response.json();
+    return NextResponse.json(data);
+
+  } catch (error) {
+     console.error('Error fetching from external expenses API:', error);
+    return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
+  }
 }

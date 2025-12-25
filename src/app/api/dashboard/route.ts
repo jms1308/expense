@@ -1,16 +1,22 @@
 import { NextResponse } from 'next/server';
 
-// In a real application, this data would be calculated from a database.
 export async function GET() {
-  const dashboardData = {
-    totalRevenue: 45231.89,
-    totalExpenses: 12131.49,
-    activeStudents: 573,
-    topDebtorAmount: 1234.12,
-  };
+  try {
+    // Forward the request to the external API
+    const response = await fetch('https://checkbackend-one.vercel.app/dashboard');
 
-  // Simulate a network delay
-  await new Promise(resolve => setTimeout(resolve, 1000));
+    if (!response.ok) {
+      // If the external API call fails, forward its error
+      const errorData = await response.text();
+      return new NextResponse(errorData, { status: response.status });
+    }
 
-  return NextResponse.json(dashboardData);
+    // Forward the successful response from the external API
+    const data = await response.json();
+    return NextResponse.json(data);
+
+  } catch (error) {
+    console.error('Error fetching from external dashboard API:', error);
+    return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
+  }
 }

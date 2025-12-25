@@ -1,54 +1,64 @@
 import { NextResponse } from 'next/server';
 
-// In a real application, this data would come from a database.
-let expenses = [
-    { id: 1, description: "Ofis anjomlari", amount: 150.75, date: "2023-12-01", category: "Office Supplies" },
-    { id: 2, description: "Internet to'lovi", amount: 80.00, date: "2023-12-05", category: "Utilities" },
-    { id: 3, description: "O'qituvchilarning oylik maoshi", amount: 5500.00, date: "2023-12-15", category: "Salaries" },
-    { id: 4, description: "Kommunal to'lovlar", amount: 250.00, date: "2023-12-20", category: "Utilities" },
-];
+// The base URL for the external API
+const EXTERNAL_API_URL = 'https://checkbackend-one.vercel.app/expenses';
 
 export async function GET(request: Request, { params }: { params: { id: string } }) {
-    const id = parseInt(params.id, 10);
-    const expense = expenses.find((e) => e.id === id);
-
-    if (expense) {
-        return NextResponse.json(expense);
+    try {
+        const response = await fetch(`${EXTERNAL_API_URL}/${params.id}`);
+        if (!response.ok) {
+            const errorData = await response.text();
+            return new NextResponse(errorData, { status: response.status });
+        }
+        const data = await response.json();
+        return NextResponse.json(data);
+    } catch (error) {
+        console.error(`Error fetching expense ${params.id}:`, error);
+        return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
     }
-
-    return NextResponse.json({ message: 'Expense not found' }, { status: 404 });
 }
 
 
 export async function PUT(request: Request, { params }: { params: { id: string } }) {
-  const id = parseInt(params.id, 10);
-  const index = expenses.findIndex((e) => e.id === id);
-
-  if (index === -1) {
-    return NextResponse.json({ message: 'Expense not found' }, { status: 404 });
-  }
-
   try {
-    const updatedData = await request.json();
-    
-    // Merge existing data with updated data
-    expenses[index] = { ...expenses[index], ...updatedData };
-    
-    return NextResponse.json(expenses[index]);
+    const body = await request.json();
+    const response = await fetch(`${EXTERNAL_API_URL}/${params.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
 
+    if (!response.ok) {
+        const errorData = await response.text();
+        return new NextResponse(errorData, { status: response.status });
+    }
+    const data = await response.json();
+    return NextResponse.json(data);
   } catch (error) {
-    return NextResponse.json({ message: 'Invalid request body' }, { status: 400 });
+    console.error(`Error updating expense ${params.id}:`, error);
+    return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
   }
 }
 
 export async function DELETE(request: Request, { params }: { params: { id: string } }) {
-    const id = parseInt(params.id, 10);
-    const initialLength = expenses.length;
-    expenses = expenses.filter((e) => e.id !== id);
+    try {
+        const response = await fetch(`${EXTERNAL_API_URL}/${params.id}`, {
+            method: 'DELETE',
+        });
+        if (!response.ok) {
+            const errorData = await response.text();
+            return new NextResponse(errorData, { status: response.status });
+        }
+        // Vercel's fetch might not return a body for a 204 response, 
+        // so we return our own success message.
+        if (response.status === 204 || response.headers.get('Content-Length') === '0') {
+             return NextResponse.json({ message: 'Expense deleted successfully' });
+        }
+        const data = await response.json();
+        return NextResponse.json(data);
 
-    if (expenses.length < initialLength) {
-        return NextResponse.json({ message: 'Expense deleted successfully' });
+    } catch (error) {
+        console.error(`Error deleting expense ${params.id}:`, error);
+        return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
     }
-
-    return NextResponse.json({ message: 'Expense not found' }, { status: 404 });
 }
