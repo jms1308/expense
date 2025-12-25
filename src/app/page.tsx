@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { hello_world } from '@/ai/flows/hello-world-flow';
 import { Label } from '@/components/ui/label';
 
 export default function Home() {
@@ -13,7 +12,7 @@ export default function Home() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const callHelloWorld = async () => {
+  const getStudent = async () => {
     if (!name) {
       setError('Please enter a name.');
       return;
@@ -22,8 +21,14 @@ export default function Home() {
     setResult('');
     setIsLoading(true);
     try {
-      const response = await hello_world({ name });
-      setResult(response.greeting);
+      const response = await fetch(
+        `https://checkbackend-one.vercel.app/student?name=${encodeURIComponent(name)}`
+      );
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.text();
+      setResult(data);
     } catch (err: any) {
       setError(err.message || 'Error fetching data.');
       console.error(err);
@@ -36,7 +41,7 @@ export default function Home() {
     <main className="flex min-h-screen flex-col items-center justify-center p-24 bg-gray-50">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>AI Greeting</CardTitle>
+          <CardTitle>Student Lookup</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -46,12 +51,12 @@ export default function Home() {
                 id="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Enter your name"
+                placeholder="Enter student name"
                 disabled={isLoading}
               />
             </div>
-            <Button onClick={callHelloWorld} disabled={isLoading} className="w-full">
-              {isLoading ? 'Generating...' : 'Get Greeting'}
+            <Button onClick={getStudent} disabled={isLoading} className="w-full">
+              {isLoading ? 'Sending...' : 'Send'}
             </Button>
           </div>
           {result && (
