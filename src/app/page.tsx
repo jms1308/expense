@@ -12,7 +12,7 @@ export default function Home() {
     setError('');
     setResult('');
     try {
-      const response = await fetch('/api/hello');
+      const response = await fetch('https://checkbackend-one.vercel.app');
       const data = await response.text();
       if (!response.ok) {
         throw new Error(data || 'An error occurred.');
