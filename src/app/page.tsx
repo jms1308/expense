@@ -13,7 +13,7 @@ export default function Home() {
     setResult('');
     try {
       const response = await fetch('/api/hello');
-      const data = await response.json();
+      const data = await response.text();
       if (!response.ok) {
         throw new Error(data || 'An error occurred.');
       }
