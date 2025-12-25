@@ -1,53 +1,60 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function Home() {
   const [name, setName] = useState('');
   const [result, setResult] = useState('');
+  const [error, setError] = useState('');
 
-  const getStudent = async () => {
+  const sendGet = async () => {
+    setError('');
+    setResult('');
     try {
       const response = await fetch(`/api/student?name=${name}`);
-      // The response from `NextResponse.json` can be directly consumed as JSON.
       const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data || 'An error occurred.');
+      }
       setResult(data);
-    } catch (err) {
-      setResult('Error fetching data.');
+    } catch (err: any) {
+      setError(err.message || 'Error fetching data.');
+      console.error(err);
     }
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-24">
-      <div className="bg-card p-8 rounded-lg shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-4 text-center text-card-foreground">
-          Student API Test
-        </h2>
-        <div className="flex items-center space-x-2">
-          <input
-            id="nameInput"
-            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-            placeholder="Student name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && getStudent()}
-          />
-          <button
-            onClick={getStudent}
-            className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2"
-          >
-            Send
-          </button>
-        </div>
-        {result && (
-          <p
-            id="result"
-            className="mt-4 text-center text-muted-foreground"
-          >
-            {result}
-          </p>
-        )}
-      </div>
+    <main className="flex min-h-screen flex-col items-center justify-center p-24 bg-gray-50">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>Student API Test</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex w-full items-center space-x-2">
+            <Input
+              id="name"
+              placeholder="Student name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && sendGet()}
+            />
+            <Button onClick={sendGet}>Send GET</Button>
+          </div>
+          {result && (
+            <p id="result" className="mt-4 text-center text-gray-700">
+              {result}
+            </p>
+          )}
+          {error && (
+            <p id="error" className="mt-4 text-center text-red-500">
+              {error}
+            </p>
+          )}
+        </CardContent>
+      </Card>
     </main>
   );
 }
