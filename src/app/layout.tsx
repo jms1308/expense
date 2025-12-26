@@ -6,8 +6,8 @@ import { Toaster } from '@/components/ui/toaster';
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
-  title: 'School Management',
-  description: 'A school management application.',
+  title: 'Xodimlar',
+  description: 'Xodimlarni boshqarish tizimi.',
 };
 
 export default function RootLayout({
