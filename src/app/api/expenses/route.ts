@@ -11,7 +11,7 @@ export async function GET() {
   // In a real app, you would fetch from a database.
   // For now, we return the in-memory array.
   try {
-    const response = await fetch('http://checkbackend-one.vercel.app/firestore-expenses/');
+    const response = await fetch('http://checkbackend-one.vercel.app/expenses');
     if (!response.ok) {
       throw new Error(`Failed to fetch expenses from external API: ${response.statusText}`);
     }
