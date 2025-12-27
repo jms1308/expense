@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-const BACKEND_URL = 'https://8081-firebase-backend-1766600687210.cluster-l6vkdperq5ebaqo3qy4ksvoqom.cloudworkstations.dev/expenses';
+const BACKEND_URL = 'https://checkbackend-1-76y2.onrender.com/expenses';
 
 type Params = {
   params: {
