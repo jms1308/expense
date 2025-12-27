@@ -37,7 +37,7 @@ import {
 
 export type Expense = {
   id: string;
-  description: string;
+  title: string;
   amount: number;
   category: string;
   date: string;
@@ -77,7 +77,7 @@ export default function ExpensesPage() {
 
   const handleEditClick = (expense: Expense) => {
     setEditingExpense(expense);
-    setValue('description', expense.description);
+    setValue('title', expense.title);
     setValue('amount', expense.amount);
     setValue('category', expense.category);
     setValue('date', expense.date.split('T')[0]); // Format for date input
@@ -104,7 +104,7 @@ export default function ExpensesPage() {
   const handleAddNewClick = () => {
     setEditingExpense(null);
     reset({
-        description: '',
+        title: '',
         amount: 0,
         category: '',
         date: new Date().toISOString().split('T')[0]
@@ -191,7 +191,7 @@ export default function ExpensesPage() {
                     ) : expenses.length > 0 ? (
                       expenses.map((expense) => (
                         <TableRow key={expense.id}>
-                          <TableCell className="font-medium">{expense.description}</TableCell>
+                          <TableCell className="font-medium">{expense.title}</TableCell>
                           <TableCell className="hidden sm:table-cell">{expense.category}</TableCell>
                           <TableCell className="hidden md:table-cell">
                             {new Date(expense.date).toLocaleDateString()}
@@ -228,8 +228,8 @@ export default function ExpensesPage() {
           </SheetHeader>
           <form onSubmit={handleSubmit(onSubmit)} className="grid gap-6 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="description">Tavsif</Label>
-              <Input id="description" {...register('description', { required: true })} placeholder="Ofis uchun qog'oz" />
+              <Label htmlFor="title">Tavsif</Label>
+              <Input id="title" {...register('title', { required: true })} placeholder="Ofis uchun qog'oz" />
             </div>
              <div className="grid gap-2">
               <Label htmlFor="amount">Miqdori</Label>
