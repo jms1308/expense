@@ -5,7 +5,7 @@ import { BarChart, LineChart, PieChart } from 'lucide-react';
 
 export default function StatsPage() {
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
        <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">
@@ -25,8 +25,8 @@ export default function StatsPage() {
                 <CardTitle>Statistika</CardTitle>
                 <CardDescription>Bu yerda harajatlar statistikasi ko'rinadi.</CardDescription>
             </CardHeader>
-            <CardContent className="flex items-center justify-center h-64">
-                <BarChart className="h-16 w-16 text-muted-foreground" />
+            <CardContent className="flex items-center justify-center h-64 bg-gray-50 rounded-lg">
+                <BarChart className="h-16 w-16 text-gray-300" />
             </CardContent>
         </Card>
         <Card>
@@ -34,8 +34,8 @@ export default function StatsPage() {
                 <CardTitle>Kategoriyalar</CardTitle>
                 <CardDescription>Harajatlarning kategoriyalar bo'yicha taqsimlanishi.</CardDescription>
             </CardHeader>
-            <CardContent className="flex items-center justify-center h-64">
-                <PieChart className="h-16 w-16 text-muted-foreground" />
+            <CardContent className="flex items-center justify-center h-64 bg-gray-50 rounded-lg">
+                <PieChart className="h-16 w-16 text-gray-300" />
             </CardContent>
         </Card>
         <Card>
@@ -43,8 +43,8 @@ export default function StatsPage() {
                 <CardTitle>Oylik Dinamika</CardTitle>
                 <CardDescription>Harajatlarning oylar bo'yicha o'zgarishi.</CardDescription>
             </CardHeader>
-            <CardContent className="flex items-center justify-center h-64">
-                <LineChart className="h-16 w-16 text-muted-foreground" />
+            <CardContent className="flex items-center justify-center h-64 bg-gray-50 rounded-lg">
+                <LineChart className="h-16 w-16 text-gray-300" />
             </CardContent>
         </Card>
     </div>
