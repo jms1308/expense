@@ -1,13 +1,6 @@
 import { NextResponse } from 'next/server';
 
-// This is a placeholder for our in-memory data store.
-// In a real app, you would import this from a shared module.
-let expenses = [
-    { id: '1', description: 'Ofis ijara haqi', amount: 1200.0, category: 'Ijara', date: '2024-07-01' },
-    { id: '2', description: 'Internet to\'lovi', amount: 55.0, category: 'Kommunal', date: '2024-07-05' },
-    { id: '3', description: 'Dasturiy ta\'minot obunasi', amount: 99.99, category: 'Dasturiy ta\'minot', date: '2024-07-10' },
-    { id: '4', description: 'Ofis anjomlari', amount: 150.75, category: 'Materiallar', date: '2024-07-12' },
-];
+const BACKEND_URL = 'https://8081-firebase-backend-1766600687210.cluster-l6vkdperq5ebaqo3qy4ksvoqom.cloudworkstations.dev/expenses';
 
 type Params = {
   params: {
@@ -16,39 +9,62 @@ type Params = {
 };
 
 export async function GET(request: Request, { params }: Params) {
-  const expense = expenses.find((e) => e.id === params.id);
-  if (!expense) {
-    return NextResponse.json({ message: 'Expense not found' }, { status: 404 });
-  }
-  return NextResponse.json(expense);
+    try {
+        const response = await fetch(`${BACKEND_URL}/${params.id}`);
+        if (!response.ok) {
+            throw new Error(`Failed to fetch expense from external API: ${response.statusText}`);
+        }
+        const data = await response.json();
+        return NextResponse.json(data);
+    } catch (error: any) {
+        console.error(`Error fetching expense ${params.id} from external API:`, error.message);
+        return NextResponse.json({ message: `Error fetching expense ${params.id}` }, { status: 500 });
+    }
 }
 
 
 export async function PUT(request: Request, { params }: Params) {
-  const id = params.id;
-  const index = expenses.findIndex((e) => e.id === id);
-
-  if (index === -1) {
-    return NextResponse.json({ message: 'Expense not found' }, { status: 404 });
-  }
-
   try {
     const updatedData = await request.json();
-    expenses[index] = { ...expenses[index], ...updatedData };
-    return NextResponse.json(expenses[index]);
-  } catch (error) {
-    return NextResponse.json({ message: 'Invalid request body' }, { status: 400 });
+    const response = await fetch(`${BACKEND_URL}/${params.id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updatedData)
+    });
+     if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ message: 'Failed to update expense and could not parse error response' }));
+        throw new Error(errorData.message || 'Failed to update expense');
+    }
+    const data = await response.json();
+    return NextResponse.json(data);
+  } catch (error: any) {
+    console.error(`Error updating expense ${params.id}:`, error.message);
+    return NextResponse.json({ message: error.message || 'Error updating expense' }, { status: 500 });
   }
 }
 
 export async function DELETE(request: Request, { params }: Params) {
-  const id = params.id;
-  const index = expenses.findIndex((e) => e.id === id);
+    try {
+        const response = await fetch(`${BACKEND_URL}/${params.id}`, {
+            method: 'DELETE'
+        });
 
-  if (index === -1) {
-    return NextResponse.json({ message: 'Expense not found' }, { status: 404 });
-  }
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({ message: 'Failed to delete expense and could not parse error response' }));
+            throw new Error(errorData.message || 'Failed to delete expense');
+        }
 
-  expenses.splice(index, 1);
-  return NextResponse.json({ message: `Expense with id ${id} deleted successfully` });
+        if (response.status === 204) { // No Content
+             return NextResponse.json({ message: `Expense with id ${params.id} deleted successfully` });
+        }
+        
+        const data = await response.json();
+        return NextResponse.json(data);
+
+    } catch (error: any) {
+        console.error(`Error deleting expense ${params.id}:`, error.message);
+        return NextResponse.json({ message: error.message || 'Error deleting expense' }, { status: 500 });
+    }
 }

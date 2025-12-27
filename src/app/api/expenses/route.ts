@@ -1,51 +1,41 @@
 import { NextResponse } from 'next/server';
 
-let expenses = [
-    { id: '1', description: 'Ofis ijara haqi', amount: 1200.0, category: 'Ijara', date: '2024-07-01' },
-    { id: '2', description: 'Internet to\'lovi', amount: 55.0, category: 'Kommunal', date: '2024-07-05' },
-    { id: '3', description: 'Dasturiy ta\'minot obunasi', amount: 99.99, category: 'Dasturiy ta\'minot', date: '2024-07-10' },
-    { id: '4', description: 'Ofis anjomlari', amount: 150.75, category: 'Materiallar', date: '2024-07-12' },
-];
+const BACKEND_URL = 'https://8081-firebase-backend-1766600687210.cluster-l6vkdperq5ebaqo3qy4ksvoqom.cloudworkstations.dev/expenses';
 
 export async function GET() {
-  // In a real app, you would fetch from a database.
-  // For now, we return the in-memory array.
   try {
-    const response = await fetch('https://8081-firebase-backend-1766600687210.cluster-l6vkdperq5ebaqo3qy4ksvoqom.cloudworkstations.dev/expenses');
+    const response = await fetch(BACKEND_URL);
     if (!response.ok) {
       throw new Error(`Failed to fetch expenses from external API: ${response.statusText}`);
     }
-    const externalExpenses = await response.json();
-    // Simple merge, real app might need more sophisticated logic
-    const allExpenses = [...externalExpenses.map((e: any) => ({...e, id: String(e.id)}))];
-    const expenseIds = new Set(allExpenses.map(e => e.id));
-    expenses.forEach(localExpense => {
-        if (!expenseIds.has(localExpense.id)) {
-            allExpenses.push(localExpense);
-        }
-    });
-    expenses = allExpenses;
-
-    return NextResponse.json(expenses);
+    const data = await response.json();
+    return NextResponse.json(data);
   } catch (error: any) {
-    console.error('Error fetching from external API, serving local data:', error.message);
-    return NextResponse.json(expenses);
+    console.error('Error fetching from external API:', error.message);
+    return NextResponse.json({ message: 'Error fetching expenses from backend' }, { status: 500 });
   }
 }
 
 export async function POST(request: Request) {
   try {
     const newExpenseData = await request.json();
-    if (!newExpenseData.description || !newExpenseData.amount || !newExpenseData.category || !newExpenseData.date) {
-      return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
+    const response = await fetch(BACKEND_URL, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(newExpenseData)
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ message: 'Failed to create expense and could not parse error response' }));
+        throw new Error(errorData.message || 'Failed to create expense');
     }
-    const newExpense = {
-      id: String(Date.now()), // simple unique ID
-      ...newExpenseData,
-    };
-    expenses.push(newExpense);
-    return NextResponse.json(newExpense, { status: 201 });
-  } catch (error) {
-    return NextResponse.json({ message: 'Invalid request body' }, { status: 400 });
+    
+    const data = await response.json();
+    return NextResponse.json(data, { status: 201 });
+  } catch (error: any) {
+    console.error('Error posting to external API:', error.message);
+    return NextResponse.json({ message: error.message || 'Error creating expense' }, { status: 500 });
   }
 }
