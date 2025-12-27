@@ -17,12 +17,12 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, AlertCircle } from 'lucide-react';
 import { useForm, SubmitHandler } from 'react-hook-form';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export type Expense = {
   id: string;
@@ -45,6 +45,7 @@ export default function ExpensesPage() {
 
   const fetchExpenses = async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const response = await fetch('/api/expenses');
       if (!response.ok) {
@@ -131,10 +132,6 @@ export default function ExpensesPage() {
     return <div>Yuklanmoqda...</div>;
   }
 
-  if (error) {
-    return <div>Xatolik: {error}</div>;
-  }
-
   return (
     <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
       <Card>
@@ -146,6 +143,13 @@ export default function ExpensesPage() {
             </Button>
         </CardHeader>
         <CardContent>
+          {error && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Xatolik</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
           <Table>
             <TableHeader>
               <TableRow>
