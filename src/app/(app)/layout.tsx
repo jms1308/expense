@@ -1,6 +1,6 @@
 'use client';
 
-import { BarChart, Wallet } from 'lucide-react';
+import { BarChart, Wallet, Github } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -48,6 +48,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <TooltipContent side="bottom">{label}</TooltipContent>
               </Tooltip>
             ))}
+             <Tooltip>
+                <TooltipTrigger asChild>
+                  <Link
+                    href="https://github.com/jms1308/expenses"
+                    target="_blank"
+                    className={cn(
+                      'flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-50'
+                    )}
+                  >
+                    <Github className="h-5 w-5" />
+                    <span className="sr-only">GitHub</span>
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">GitHub Repository</TooltipContent>
+              </Tooltip>
           </div>
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 sm:px-6 sm:py-8 md:gap-8">
