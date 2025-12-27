@@ -11,7 +11,7 @@ export async function GET() {
   // In a real app, you would fetch from a database.
   // For now, we return the in-memory array.
   try {
-    const response = await fetch('http://checkbackend-one.vercel.app/expenses');
+    const response = await fetch('https://8081-firebase-backend-1766600687210.cluster-l6vkdperq5ebaqo3qy4ksvoqom.cloudworkstations.dev/expenses');
     if (!response.ok) {
       throw new Error(`Failed to fetch expenses from external API: ${response.statusText}`);
     }
