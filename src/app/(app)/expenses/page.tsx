@@ -85,9 +85,6 @@ export default function ExpensesPage() {
   };
 
   const handleDeleteClick = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this expense?')) {
-      return;
-    }
     try {
       const response = await fetch(`/api/expenses/${id}`, {
         method: 'DELETE',
