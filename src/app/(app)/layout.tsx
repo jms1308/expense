@@ -1,9 +1,17 @@
 'use client';
 
-import { Wallet } from 'lucide-react';
+import { BarChart, Wallet } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const navLinks = [
+    { href: '/expenses', label: 'Harajatlar', icon: Wallet },
+    { href: '/stats', label: 'Statistika', icon: BarChart },
+  ];
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
       <header className="sticky top-0 flex h-16 items-center justify-between gap-4 border-b bg-background px-4 md:px-6">
@@ -13,14 +21,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             className="flex items-center gap-2 text-lg font-semibold md:text-base"
           >
             <Wallet className="h-6 w-6" />
-            <span className="sr-only">Harajatlar</span>
+            <span className="">Xarajatlar</span>
           </Link>
-          <Link
-            href="/expenses"
-            className="text-foreground transition-colors hover:text-foreground"
-          >
-            Harajatlar
-          </Link>
+          {navLinks.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                'flex items-center gap-2 transition-colors hover:text-foreground',
+                pathname === href
+                  ? 'text-foreground'
+                  : 'text-muted-foreground'
+              )}
+            >
+               <Icon className="h-5 w-5" />
+              {label}
+            </Link>
+          ))}
         </nav>
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
