@@ -9,7 +9,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -23,6 +29,7 @@ import { Label } from '@/components/ui/label';
 import { PlusCircle, Edit, Trash2, AlertCircle } from 'lucide-react';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export type Expense = {
   id: string;
@@ -128,104 +135,114 @@ export default function ExpensesPage() {
     }
   };
 
-  if (isLoading) {
-    return <div>Yuklanmoqda...</div>;
-  }
-
   return (
-    <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Harajatlar ({expenses.length})</CardTitle>
-           <Button size="sm" onClick={handleAddNewClick}>
-              <PlusCircle className="mr-2" />
-              Harajat qo'shish
-            </Button>
-        </CardHeader>
-        <CardContent>
-          {error && (
-            <Alert variant="destructive" className="mb-4">
-              <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Xatolik</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Tavsif</TableHead>
-                <TableHead>Miqdori</TableHead>
-                <TableHead>Kategoriya</TableHead>
-                <TableHead>Sana</TableHead>
-                <TableHead className="text-right">Amallar</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {expenses.length > 0 ? (
-                expenses.map((expense) => (
-                  <TableRow key={expense.id}>
-                    <TableCell>{expense.description}</TableCell>
-                    <TableCell>${expense.amount.toFixed(2)}</TableCell>
-                    <TableCell>{expense.category}</TableCell>
-                    <TableCell>
-                      {new Date(expense.date).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" onClick={() => handleEditClick(expense)}>
-                            <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleDeleteClick(expense.id)}>
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
+    <>
+      <div className="flex items-center justify-between">
+        <div className="flex flex-col">
+          <h1 className="text-2xl font-semibold">Harajatlar</h1>
+          <p className="text-muted-foreground">
+            Barcha xarajatlaringizni kuzatib boring.
+          </p>
+        </div>
+        <Button size="sm" onClick={handleAddNewClick}>
+          <PlusCircle className="mr-2" />
+          Yangi harajat
+        </Button>
+      </div>
+
+      <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+        <Card>
+          <CardContent className="p-0">
+            {error && (
+              <div className="p-6">
+                <Alert variant="destructive" className="mb-4">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle>Xatolik</AlertTitle>
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              </div>
+            )}
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Tavsif</TableHead>
+                  <TableHead className="hidden sm:table-cell">Kategoriya</TableHead>
+                  <TableHead className="hidden md:table-cell">Sana</TableHead>
+                  <TableHead className="text-right">Miqdori</TableHead>
+                  <TableHead className="w-[100px]"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  Array.from({ length: 5 }).map((_, i) => (
+                    <TableRow key={i}>
+                      <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                      <TableCell className="hidden sm:table-cell"><Skeleton className="h-5 w-24" /></TableCell>
+                      <TableCell className="hidden md:table-cell"><Skeleton className="h-5 w-20" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-5 w-16 ml-auto" /></TableCell>
+                      <TableCell className="text-right"><Skeleton className="h-8 w-16 ml-auto" /></TableCell>
+                    </TableRow>
+                  ))
+                ) : expenses.length > 0 ? (
+                  expenses.map((expense) => (
+                    <TableRow key={expense.id}>
+                      <TableCell className="font-medium">{expense.description}</TableCell>
+                       <TableCell className="hidden sm:table-cell">{expense.category}</TableCell>
+                      <TableCell className="hidden md:table-cell">
+                        {new Date(expense.date).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="text-right">${expense.amount.toFixed(2)}</TableCell>
+                      <TableCell className="text-right">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEditClick(expense)}>
+                              <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleDeleteClick(expense.id)}>
+                              <Trash2 className="h-4 w-4" />
+                          </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center h-24">
+                      Harajatlar mavjud emas.
                     </TableCell>
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center">
-                    Harajatlar mavjud emas.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
-      <SheetContent>
-        <SheetHeader>
-          <SheetTitle>{editingExpense ? 'Harajatni tahrirlash' : 'Yangi harajat'}</SheetTitle>
-          <SheetDescription>
-            {editingExpense ? 'Harajat ma\'lumotlarini o\'zgartiring.' : 'Yangi harajat ma\'lumotlarini kiriting.'}
-          </SheetDescription>
-        </SheetHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="description" className="text-right">
-              Tavsif
-            </Label>
-            <Input id="description" {...register('description', { required: true })} className="col-span-3" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="amount" className="text-right">
-              Miqdori
-            </Label>
-            <Input id="amount" type="number" {...register('amount', { required: true, valueAsNumber: true })} className="col-span-3" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="category" className="text-right">
-              Kategoriya
-            </Label>
-            <Input id="category" {...register('category', { required: true })} className="col-span-3" />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="date" className="text-right">
-              Sana
-            </Label>
-            <Input id="date" type="date" {...register('date', { required: true })} className="col-span-3" />
-          </div>
-          <Button type="submit">{editingExpense ? 'Saqlash' : 'Qo\'shish'}</Button>
-        </form>
-      </SheetContent>
-    </Sheet>
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>{editingExpense ? 'Harajatni tahrirlash' : 'Yangi harajat'}</SheetTitle>
+            <SheetDescription>
+              {editingExpense ? 'Harajat ma\'lumotlarini o\'zgartiring.' : 'Yangi harajat ma\'lumotlarini kiriting.'}
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSubmit(onSubmit)} className="grid gap-6 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="description">Tavsif</Label>
+              <Input id="description" {...register('description', { required: true })} placeholder="Ofis uchun qog'oz" />
+            </div>
+             <div className="grid gap-2">
+              <Label htmlFor="amount">Miqdori</Label>
+              <Input id="amount" type="number" {...register('amount', { required: true, valueAsNumber: true })} placeholder="0.00" />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="category">Kategoriya</Label>
+              <Input id="category" {...register('category', { required: true })} placeholder="Ofis anjomlari" />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="date">Sana</Label>
+              <Input id="date" type="date" {...register('date', { required: true })} />
+            </div>
+            <Button type="submit" className="w-full">
+                {editingExpense ? 'O\'zgarishlarni saqlash' : 'Harajatni qo\'shish'}
+            </Button>
+          </form>
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }
